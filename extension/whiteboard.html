@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Whiteboard</title>
+<style>
+html,body{margin:0;background:#fff}
+#board{min-height:300vh;background-color:#fff;background-image:linear-gradient(#eef2f5 1px,transparent 1px),linear-gradient(90deg,#eef2f5 1px,transparent 1px);background-size:40px 40px;position:relative}
+#hint{position:absolute;left:24px;top:16px;font:14px system-ui,sans-serif;color:#7b8794}
+#more{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;font:13px system-ui;padding:6px 12px;border:1px solid #b9c3cc;border-radius:6px;background:#fff;cursor:pointer}
+</style></head>
+<body><main id="board" aria-label="Whiteboard"><div id="hint"></div><button id="more">Make board taller</button></main>
+<script src="whiteboard.js"></script></body></html>

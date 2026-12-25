@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DrawNAsk</title>
+<style>
+body{margin:0;font:13px/1.4 system-ui,sans-serif;color:#17212b;background:#f3f6f8} main{padding:10px;max-width:900px;margin:auto}
+h1{font-size:17px;margin:0 0 6px} h2{font-size:14px;margin:14px 0 6px} section{background:#fff;border:1px solid #d3dbe2;border-radius:10px;padding:9px;margin-bottom:9px}
+button,select,textarea,input{font:inherit;color:#17212b} button{padding:5px 9px;border:1px solid #b9c3cc;background:#fff;border-radius:6px;cursor:pointer} button:hover{background:#eef4f8} button:disabled{opacity:.45;cursor:default}
+.primary{background:#17674f;color:#fff;border-color:#17674f} .primary:hover{background:#125542} .danger{color:#b71c1c}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0} .muted{color:#5b6b7b;font-size:12px} .warn{color:#b71c1c}
+textarea{width:100%;box-sizing:border-box;border:1px solid #c8d1d9;border-radius:6px;padding:6px;min-height:60px}
+#live{white-space:pre-wrap;background:#f7faf9;border-radius:6px;padding:6px;min-height:36px;max-height:160px;overflow:auto} #live i{color:#7b8794}
+.seg{display:flex;gap:6px;align-items:flex-start;margin:2px 0}.seg span{color:#7b8794;font:11px ui-monospace,monospace;padding-top:5px;min-width:40px}.seg input{flex:1;border:1px solid transparent;border-radius:4px;padding:3px 4px;font:inherit}.seg input:hover,.seg input:focus{border-color:#c8d1d9}.seg input.edited{background:#fffbe6}.interim{color:#7b8794;font-style:italic;margin-left:46px}
+.take{border-top:1px solid #e3e8ec;padding-top:6px;margin-top:6px} .badge{display:inline-block;padding:1px 6px;border-radius:9px;background:#e8eef3;font-size:11px}
+.badge.ok{background:#d9f2e6;color:#145c3e} .badge.bad{background:#fde2e2;color:#9b1c1c} .badge.run{background:#fff3cd;color:#7a5a00}
+#shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px} #shots figure{margin:0;font-size:11px;overflow:hidden} #shots img{width:100%;border:1px solid #d3dbe2;border-radius:4px;max-height:160px;object-fit:cover;object-position:top}
+pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,monospace;background:#f7f9fa;padding:6px;border-radius:6px;max-height:300px;overflow:auto}
+#gOut.live::after{content:"▍";color:#17674f} #gResult ul,#gResult ol{margin:2px 0 6px;padding-left:20px} #gResult p{margin:6px 0 2px} #gResult h3{font-size:13px;margin:10px 0 4px} #gResult table{border-collapse:collapse;width:100%;font-size:12px} #gResult td,#gResult th{border-bottom:1px solid #e3e8ec;padding:3px 4px;text-align:left;vertical-align:top} #gJson{max-height:360px}
+#clock{font-variant-numeric:tabular-nums;font-weight:600;color:#c62828} audio{height:30px;max-width:100%}
+</style></head><body><main>
+<h1>DrawNAsk <span class="muted" id="ver"></span></h1>
+<section>
+  <div class="row"><button id="rec" class="primary">● Draw &amp; Record</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Stop</button><span id="clock"></span><span id="state" class="muted"></span></div>
+  <div class="row"><button id="board">▢ Open whiteboard</button><span class="muted">Draw on a blank board instead of a web page — same tools, recording and export.</span></div>
+  <div id="live" aria-live="polite"></div>
+  <div class="row muted" id="sessionInfo"></div>
+  <div class="row"><button id="micBtn" hidden>Allow microphone (one time)</button><span id="micInfo" class="muted"></span></div>
+</section>
+<section>
+  <h2 style="margin-top:0">Live transcript</h2>
+  <div class="row"><label>Language <select id="lang"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="hi-IN">Hindi</option><option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option></select></label></div>
+  <p class="muted">When you record, a small <b>Live transcript</b> window opens and listens (Chrome speech recognition; audio goes to Google's speech service). Keep it open; it closes when you stop. Click any line below to correct it.</p>
+</section>
+<section><h2 style="margin-top:0">Recordings &amp; transcripts</h2><div id="takes" class="muted">No recordings yet.</div></section>
+<section><h2 style="margin-top:0">Saved page images</h2><div id="shots" class="muted">No images yet. Drawings are saved automatically; use “Save full page” on the toolbar for long pages.</div></section>
+<section>
+  <h2 style="margin-top:0">Question for AI (optional)</h2><textarea id="question" placeholder="e.g. Why does this form reject my input?"></textarea>
+  <div class="row"><button id="zip" class="primary">⬇ Download complete ZIP</button><button id="copy">Copy AI context</button><button id="end" class="danger">End session</button></div>
+  <div class="row"><label class="muted">Session <select id="sessionPick"></select></label></div>
+  <div id="status" role="status" class="muted"></div>
+</section>
+<section>
+  <h2 style="margin-top:0">✨ Ask</h2>
+  <div class="row"><button id="agent" class="primary">✨ Ask about this session</button><span class="muted">The agent works step by step: it reads your drawings, compares prices, searches the web, draws the answer on your page and can send it to Telegram.</span></div>
+</section>
+<section>
+  <h2 style="margin-top:0">Explain as JSON</h2>
+  <div class="row"><button id="gAsk" class="primary">Explain this session as JSON</button><span class="muted">Opens a page: explain the recording as JSON (streamed, validated, 1 retry) and run the benchmark.</span></div>
+</section>
+<section><details><summary><b>Linked transcript preview</b></summary><pre id="preview"></pre></details></section>
+</main>
+<script src="db.js"></script><script src="context-map.js"></script><script src="studio.js"></script></body></html>

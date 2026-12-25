@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DrawNAsk</title>
+<link rel="icon" href="icons/icon48.png"><link rel="stylesheet" href="ask.css"></head><body>
+<nav><div class="bar">
+  <img src="icons/icon48.png" alt="" width="28" height="28"><b class="brand">DrawNAsk</b>
+  <div class="tabs" role="tablist"><button role="tab" id="tabAsk" aria-selected="true" aria-controls="ask">Ask</button><button role="tab" id="tabAnalyze" aria-selected="false" aria-controls="analyze" hidden>Analyze</button></div>
+  <span class="grow"></span>
+  <label class="switch"><input type="checkbox" id="devMode"><span></span>Developer mode</label>
+</div></nav>
+
+<main id="ask" role="tabpanel" aria-labelledby="tabAsk">
+<header><h1>Draw a question. <span class="boxed">The agent draws the answer back.</span></h1>
+<p>Box a few products on any shop and say what you want to know. Or paste a screenshot of your cart. The agent reads today's prices in online shops, picks the best one, and shows you every step.</p></header>
+
+<details id="settings" class="card"><summary><b>Settings</b> <span id="setState" class="muted"></span></summary>
+  <div class="grid">
+    <div><h3>1. Gemini <span class="muted">(needed)</span></h3>
+      <label>API key<input id="key" type="password" autocomplete="off" placeholder="Paste your Gemini API key"></label>
+      <label>Model<select id="model"><option value="">Save your key to load models</option></select></label>
+      <p class="muted">Lite models are fast and cheap. A full Flash model reads pictures and follows steps more reliably, so pick one for an important run.</p>
+      <button id="saveKey">Save and load models</button> <span id="keyState" class="muted" role="status"></span></div>
+    <div><h3>2. Telegram <span class="muted">(for "send it to me")</span></h3>
+      <ol class="muted"><li>In Telegram, open <b>@BotFather</b>, send <code>/newbot</code> and paste the token here.</li><li>Open your new bot, press <b>Start</b> and send it "hi".</li><li>Click <b>Find my chat</b>.</li></ol>
+      <label>Bot token<input id="tgToken" type="password" autocomplete="off" placeholder="123456789:AA…"></label>
+      <button id="tgFind">Find my chat</button> <button id="tgTest" disabled>Send a test message</button> <span id="tgState" class="muted" role="status"></span>
+      <label class="check"><input type="checkbox" id="tgAuto"> Always send automatically, without asking me first</label></div>
+    <div><h3>3. Web search <span class="muted">(works without a key)</span></h3>
+      <label class="check"><input type="checkbox" id="mcpOn" checked> Let the agent search the web</label>
+      <p class="muted">Uses Exa's public MCP server. Free use has a daily limit. If you reach it, add a key from dashboard.exa.ai.</p>
+      <label>Exa key (optional)<input id="mcpKey" type="password" autocomplete="off" placeholder="Leave empty for free use"></label>
+      <button id="mcpTest">Test connection</button> <span id="mcpState" class="muted" role="status"></span></div>
+  </div>
+  <p class="muted">Keys are saved only in this browser. They are never in the code, the logs or the report.</p>
+</details>
+
+<section class="card" id="question">
+  <div class="row"><h2>Your question</h2><span class="grow"></span><label class="inline muted">Recording <select id="session"></select></label></div>
+  <div id="marks"></div>
+  <div class="row"><button id="cartAdd">🛒 Add a cart screenshot</button><span class="muted">or paste it here with Ctrl+V, or drop the file</span><input type="file" id="cartFile" accept="image/*" hidden></div>
+  <div id="cartBox" class="cart" hidden></div>
+  <label for="goal" class="sr">What do you want to know?</label>
+  <textarea id="goal" rows="3" placeholder="What do you want to know?"></textarea>
+  <div class="row" id="ideas"></div>
+  <div class="row" style="margin-top:12px"><button id="run" class="primary big">▶ Ask the agent</button><button id="stop" class="big" hidden>Stop</button><span id="status" role="status"></span></div>
+  <p class="muted" style="margin-bottom:0">To read today's prices, DrawNAsk opens shop pages in background tabs for a few seconds and closes them again.</p>
+</section>
+
+<div id="runArea" hidden>
+<section class="card stage">
+  <div class="row"><h2>The agent at work</h2><span id="round" class="round"></span><span class="grow"></span>
+    <button id="next" class="primary" hidden>Next step ▸</button><button id="replay" hidden>↻ Replay</button><label class="inline muted" id="speedBox" hidden>Speed <select id="speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label></div>
+  <div id="flow"></div>
+</section>
+
+<section id="approval" class="card approve" hidden aria-live="assertive"></section>
+
+<section class="card" id="answerCard" hidden><div id="answer"></div><div id="facts"></div><div id="alone"></div></section>
+
+<section class="card">
+  <div class="row"><h2>Every step</h2><span class="grow"></span><span id="dl" class="row"><button id="dlMd">⬇ Log (.md)</button><button id="dlJson">⬇ Full log (.json)</button><button id="dlHtml">⬇ Report (.html)</button></span></div>
+  <div id="summary" class="muted"></div>
+  <ol id="steps"></ol>
+</section>
+</div>
+
+<details class="card"><summary><b>What the agent can do</b> <span class="muted">7 tools written for DrawNAsk, plus web search through MCP</span></summary><div id="toolList"></div></details>
+</main>
+
+<main id="analyze" role="tabpanel" aria-labelledby="tabAnalyze" hidden>
+<header><h1>Analyze</h1><p>What really happened inside the last run. For developers.</p></header>
+<div class="row"><button id="dlEvents">⬇ Event log (.txt)</button><button id="dlAnalyze">⬇ This page (.html)</button><button id="openLog">Open a saved log (.json)</button><input type="file" id="logFile" accept=".json,application/json" hidden><span id="anState" class="muted" role="status"></span></div>
+<section class="card"><h2>Step-by-step debugger</h2><p class="muted">Stops before and after every Gemini call and every tool, and shows the variables of the loop. New and changed values are yellow.</p>
+  <label class="check"><input type="checkbox" id="stepMode"> Pause at every step of the next run</label>
+  <div class="row"><button id="dbgStart" class="primary">▶ Start with the debugger</button><button id="dbgStep" disabled>Step ▸</button><button id="dbgGo" disabled>Continue ▸▸</button><button id="dbgStop" disabled>Stop</button><span class="grow"></span><button id="dbgFirst">⏮ First</button><button id="dbgBack">◂ Look back</button><button id="dbgNext">Look forward ▸</button><span id="dbgAt" class="muted"></span></div>
+  <label class="inline" style="display:block;margin-top:10px">Watch <input id="watch" class="mono" placeholder="history[2].parts[0]" spellcheck="false" style="display:inline-block;width:min(340px,100%)"></label>
+  <div id="debug"></div></section>
+<div id="anRun"></div>
+<section class="card"><h2>Try one tool by itself</h2><p class="muted">Runs the tool without Gemini. Break the input on purpose to see the error message Gemini would get.</p>
+  <div class="row"><label class="inline">Tool <select id="tryTool"></select></label><button id="tryMcp">Load web search tools</button></div>
+  <p id="tryDesc" class="muted"></p><textarea id="tryInput" rows="9" class="mono" spellcheck="false" aria-label="Tool input as JSON"></textarea>
+  <div class="row"><button id="tryRun" class="primary">Run tool</button><span id="tryState" class="muted" role="status"></span></div><pre id="tryOut" hidden></pre>
+  <details><summary class="muted">Input schema</summary><pre id="trySchema"></pre></details></section>
+</main>
+
+<script src="db.js"></script><script src="context-map.js"></script><script src="session-record.js"></script><script src="validate.js"></script><script src="gemini-api.js"></script><script src="mcp.js"></script><script src="offers.js"></script><script src="tools.js"></script><script src="agent.js"></script><script src="flow.js"></script><script src="ask-page.js"></script><script src="cart.js"></script><script src="debug.js"></script><script src="analyze.js"></script><script src="start.js"></script>
+</body></html>

@@ -1,0 +1,2 @@
+Bundled third-party software:
+- fix-webm-duration.js — fix-webm-duration 1.0.6, MIT (LICENSE-fix-webm-duration.txt)

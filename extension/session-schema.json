@@ -1,0 +1,176 @@
+{
+  "title": "DrawNAsk session",
+  "description": "One recording explained. A session can cover several web pages and whiteboards (Pages); each drawing says which page it is on. The extension fills Session, Pages, User_Question, Drawings (except Meaning) and Transcript. Gemini writes only Drawings[].Meaning and the Answer block.",
+  "type": "object",
+  "properties": {
+    "Session": {
+      "type": "object",
+      "properties": {
+        "Language": {
+          "type": "string"
+        },
+        "Duration_Seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "Language",
+        "Duration_Seconds"
+      ],
+      "additionalProperties": false
+    },
+    "Pages": {
+      "type": "array",
+      "description": "every web page and whiteboard drawn on in this session",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Page_Number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "Mode": {
+            "type": "string",
+            "enum": [
+              "Web page",
+              "Whiteboard"
+            ]
+          },
+          "Whiteboard_Number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "null on a web page"
+          },
+          "Page_Title": {
+            "type": "string"
+          },
+          "Page_URL": {
+            "type": "string",
+            "description": "empty for a whiteboard"
+          },
+          "Screenshot_Name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "image file in the exported ZIP, null if none was saved"
+          }
+        },
+        "required": [
+          "Page_Number",
+          "Mode",
+          "Whiteboard_Number",
+          "Page_Title",
+          "Page_URL",
+          "Screenshot_Name"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "User_Question": {
+      "type": "string"
+    },
+    "Drawings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "pattern": "^(Box|Arrow|Circle|Text|Pen)-\\d+$"
+          },
+          "Page_Number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "which entry of Pages this drawing is on"
+          },
+          "Tool": {
+            "type": "string",
+            "enum": [
+              "Box",
+              "Arrow",
+              "Circle",
+              "Text",
+              "Pen"
+            ]
+          },
+          "Color": {
+            "type": "string"
+          },
+          "Spoken_At_Seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "when the user first talked about it, null if never"
+          },
+          "What_User_Said": {
+            "type": "string"
+          },
+          "Meaning": {
+            "type": "string",
+            "minLength": 3,
+            "description": "written by Gemini: what this drawing shows"
+          }
+        },
+        "required": [
+          "ID",
+          "Page_Number",
+          "Tool",
+          "Color",
+          "Spoken_At_Seconds",
+          "What_User_Said",
+          "Meaning"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Transcript": {
+      "type": "string"
+    },
+    "Answer": {
+      "type": "object",
+      "description": "written by Gemini",
+      "properties": {
+        "Summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "Explanation": {
+          "type": "string",
+          "minLength": 10
+        },
+        "Next_Steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "Summary",
+        "Explanation",
+        "Next_Steps"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "Session",
+    "Pages",
+    "User_Question",
+    "Drawings",
+    "Transcript",
+    "Answer"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ask Gemini · DrawNAsk</title>
+<style>
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#17212b;background:#f3f6f8} main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px} h2{font-size:16px;margin:0 0 8px} section{background:#fff;border:1px solid #d3dbe2;border-radius:10px;padding:14px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit} button{padding:6px 12px;border:1px solid #b9c3cc;background:#fff;border-radius:6px;cursor:pointer} button:disabled{opacity:.45;cursor:default}
+.primary{background:#17674f;color:#fff;border-color:#17674f} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0} .muted{color:#5b6b7b;font-size:12.5px}
+input[type=password],input[type=text]{padding:6px 8px;border:1px solid #c8d1d9;border-radius:6px;width:360px;font-family:ui-monospace,monospace}
+select{padding:5px;border:1px solid #c8d1d9;border-radius:6px}
+pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,monospace;background:#f7f9fa;padding:8px;border-radius:6px;max-height:340px;overflow:auto;margin:6px 0}
+pre.live::after{content:"▍";color:#17674f}
+.badge{display:inline-block;padding:2px 9px;border-radius:9px;font-size:12.5px;font-weight:600} .ok{background:#d9f2e6;color:#145c3e} .bad{background:#fde2e2;color:#9b1c1c} .run{background:#fff3cd;color:#7a5a00}
+.attempt{border-left:4px solid #d3dbe2;padding-left:10px;margin:10px 0} .attempt.good{border-color:#2e9e6b} .attempt.fail{border-color:#c62828}
+.errors{color:#9b1c1c;font:12.5px ui-monospace,monospace;margin:4px 0;padding-left:18px} .retrymsg{background:#fff8e1;border-radius:6px;padding:6px 8px;white-space:pre-wrap;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border-bottom:1px solid #e3e8ec;padding:6px;text-align:left;vertical-align:top} th{color:#5b6b7b;font-weight:600} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.metrics{color:#5b6b7b;font-size:12.5px} .metrics b{color:#17212b}
+details.task{border:1px solid #e3e8ec;border-radius:8px;padding:6px 10px;margin:6px 0} details.task summary{cursor:pointer}
+.failbox{background:#fde2e2;border:1px solid #f3b4b4;border-radius:8px;padding:8px 10px;margin:8px 0;color:#9b1c1c}
+</style></head><body><main>
+<h1>✨ Ask Gemini</h1>
+<p class="muted">Explains your DrawNAsk recording as JSON, streamed live, validated against a JSON Schema and retried once with the error if it does not match. Also benchmarks two Gemini models with questions about your recording.</p>
+
+<section>
+  <h2>1. Gemini API key</h2>
+  <div class="row"><input id="key" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button id="showKey" title="Show / hide">👁</button><button id="saveKey" class="primary">Save</button><span id="keyState" class="muted"></span></div>
+  <p class="muted">Saved only in this browser (extension storage), never in the code. Get a key at aistudio.google.com/apikey.</p>
+  <div class="row"><label>Model <select id="model"><option value="">Save your key to load models</option></select></label><button id="reload">↻ Load my models</button><span id="modelsState" class="muted"></span></div>
+  <p class="muted">The list comes from Google (models your key can use). <span id="price"></span></p>
+  <p class="muted"><b>Cost</b> = input tokens × input price ÷ 1,000,000 + (output + thinking tokens) × output price ÷ 1,000,000. Gemini reports the token counts with every reply; prices are Google's paid-tier list prices (aistudio.google.com/docs/pricing). On the free tier you pay $0, so this shows what the same calls would cost on the paid tier.</p>
+</section>
+
+<section>
+  <h2>2. Explain my recording</h2>
+  <div class="row"><label>Session <select id="session"></select></label><button id="ask" class="primary">Ask Gemini</button><button id="stop" disabled>Stop</button><span id="status"></span></div>
+  <div id="facts" class="muted"></div>
+  <div id="attempts"></div>
+  <div id="final"></div>
+  <details><summary class="muted">JSON Schema used (session-schema.json)</summary><pre id="schemaView"></pre></details>
+</section>
+
+<section>
+  <h2>3. Benchmark: <span id="benchCount">–</span> questions about your recording × 2 models</h2>
+  <p class="muted">Asks two models the same questions about the recording picked in step 2 (its pages, drawings and transcript), with streaming, validation and one retry. Success = valid JSON that matches the schema and an answer that matches your recording.</p>
+  <p id="benchRec" class="muted"></p>
+  <div class="row"><label>Model A <select id="benchA"></select></label><label>Model B <select id="benchB"></select></label><button id="bench" class="primary">▶ Run benchmark</button><span id="benchStatus" class="muted"></span></div>
+  <div id="benchOut"></div>
+</section>
+</main>
+<script src="db.js"></script><script src="context-map.js"></script><script src="session-record.js"></script><script src="validate.js"></script><script src="gemini-api.js"></script><script src="tasks.js"></script><script src="gemini-page.js"></script>
+</body></html>

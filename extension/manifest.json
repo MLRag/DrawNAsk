@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "DrawNAsk",
+  "version": "3.1.0",
+  "description": "Draw a question on any web page, say what you need, and an AI agent answers it step by step: it reads, compares, searches, draws the answer back and can send it to Telegram.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "scripting", "downloads", "sidePanel", "offscreen", "unlimitedStorage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "DrawNAsk: start or show the toolbar" },
+  "side_panel": { "default_path": "studio.html" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Ctrl+Shift+Y" }, "description": "Start DrawNAsk / show toolbar" },
+    "toggle-draw": { "suggested_key": { "default": "Alt+Shift+D" }, "description": "Switch between Draw and Browse" },
+    "toggle-record": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Start / stop recording" }
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}
